@@ -9,9 +9,9 @@ if (!defined('LEADGEN_PRO')) {
     define('LEADGEN_PRO', true);
 }
 
-// Error reporting (disable in production)
+// Errors go to the log; set APP_DEBUG=1 to show them in responses while debugging.
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', getenv('APP_DEBUG') ? '1' : '0');
 
 // CORS Headers - Allow your domain
 $allowed_origins = [
@@ -70,8 +70,9 @@ try {
     echo json_encode([
         'success' => false,
         'error' => 'Database connection failed',
-        'message' => $e->getMessage()
+        'message' => getenv('APP_DEBUG') ? $e->getMessage() : 'Check the server logs.'
     ]);
+    error_log('LeadGen Pro DB connection failed: ' . $e->getMessage());
     exit();
 }
 
