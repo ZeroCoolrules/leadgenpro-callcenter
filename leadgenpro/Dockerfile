@@ -10,8 +10,12 @@ RUN a2enmod rewrite \
 WORKDIR /var/www/html
 COPY . .
 
-# Installer/build artifacts that shouldn't ship in the image
-RUN rm -f install.php README-INSTALL.txt
+# Installer/build artifacts that shouldn't ship in the web root. The schema and
+# the first-start script move out of it so nobody can download them.
+RUN rm -f install.php README-INSTALL.txt \
+    && mkdir -p /var/www/init \
+    && mv database.sql docker/init-db.php /var/www/init/ \
+    && rm -rf docker Dockerfile docker-entrypoint.sh render.yaml
 
 # Render (and most PaaS hosts) tell the container which port to listen on via
 # $PORT; Apache's own config files don't support shell-style ${VAR:-default}
