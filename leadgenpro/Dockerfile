@@ -3,8 +3,8 @@ FROM php:8.2-apache
 # PDO MySQL driver required by api/config.php
 RUN docker-php-ext-install pdo pdo_mysql
 
-# Allow .htaccess (mod_rewrite) to take effect
-RUN a2enmod rewrite \
+# Allow .htaccess to take effect: it rewrites URLs and sets security and cache headers
+RUN a2enmod rewrite headers expires \
     && sed -ri -e 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
 
 WORKDIR /var/www/html
