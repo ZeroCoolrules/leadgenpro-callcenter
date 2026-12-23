@@ -14,8 +14,8 @@ $user_id = validateApiKey($pdo);
 switch ($method) {
     case 'GET':
         // Get leads with optional filters
-        $page = intval($_GET['page'] ?? 1);
-        $limit = intval($_GET['limit'] ?? 50);
+        $page = max(1, intval($_GET['page'] ?? 1));
+        $limit = max(1, min(1000, intval($_GET['limit'] ?? 50)));
         $offset = ($page - 1) * $limit;
 
         $where = ["user_id = ?"];
@@ -66,40 +66,68 @@ switch ($method) {
         break;
 
     case 'POST':
-        // Create new lead
-        $data = json_decode(file_get_contents('php://input'), true);
+        // Create new lead (a person, or a business from a live listing)
+        $data = json_decode(file_get_contents('php://input'), true) ?: [];
+        $clean = function ($v) { return trim(strip_tags((string) $v)); };
 
-        $required = ['first_name', 'last_name'];
-        foreach ($required as $field) {
-            if (empty($data[$field])) {
-                jsonResponse(['success' => false, 'error' => "$field is required"], 400);
+        $first = $clean($data['first_name'] ?? '');
+        $last = $clean($data['last_name'] ?? '');
+        $company = $clean($data['company_name'] ?? '');
+        $email = strtolower($clean($data['email'] ?? ''));
+        $phone = $clean($data['phone'] ?? '');
+
+        if ($first === '' && $last === '' && $company === '') {
+            jsonResponse(['success' => false, 'error' => 'A name or a company name is required'], 400);
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            jsonResponse(['success' => false, 'error' => 'That email address is not valid'], 400);
+        }
+
+        // Don't store the same lead twice (same email, or same company and phone).
+        if ($email !== '' || ($company !== '' && $phone !== '')) {
+            $dupe = $pdo->prepare("SELECT id FROM leads WHERE user_id = ? AND ((? <> '' AND email = ?) OR (? <> '' AND ? <> '' AND company_name = ? AND phone = ?)) LIMIT 1");
+            $dupe->execute([$user_id, $email, $email, $company, $phone, $company, $phone]);
+            $existing = $dupe->fetchColumn();
+            if ($existing) {
+                jsonResponse(['success' => true, 'message' => 'Lead already saved', 'data' => ['id' => (int) $existing, 'duplicate' => true]]);
             }
         }
 
+        $sources = ['web_scraper', 'email_hunter', 'social_media', 'landing_page', 'ai_outreach', 'cold_call', 'manual_entry', 'import', 'referral', 'other'];
+        $source = in_array($data['source'] ?? '', $sources, true) ? $data['source'] : 'manual_entry';
+        $quality = in_array($data['quality'] ?? '', ['hot', 'warm', 'cold', 'unqualified'], true) ? $data['quality'] : 'warm';
+        $sizes = ['1-10', '11-50', '51-200', '201-500', '501-1000', '1000+'];
+        $size = in_array($data['company_size'] ?? '', $sizes, true) ? $data['company_size'] : null;
+
         $sql = "INSERT INTO leads (
-            user_id, first_name, last_name, email, phone, company_name, 
+            user_id, first_name, last_name, email, phone, company_name,
             job_title, website, linkedin_url, industry, company_size,
+            address, city, state, zip_code,
             source, source_details, quality, status, notes, tags
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
             $user_id,
-            sanitize($data['first_name']),
-            sanitize($data['last_name']),
-            sanitize($data['email'] ?? ''),
-            sanitize($data['phone'] ?? ''),
-            sanitize($data['company_name'] ?? ''),
-            sanitize($data['job_title'] ?? ''),
-            sanitize($data['website'] ?? ''),
-            sanitize($data['linkedin_url'] ?? ''),
-            sanitize($data['industry'] ?? ''),
-            $data['company_size'] ?? null,
-            $data['source'] ?? 'manual_entry',
-            sanitize($data['source_details'] ?? ''),
-            $data['quality'] ?? 'warm',
+            $first,
+            $last,
+            $email,
+            $phone,
+            $company,
+            $clean($data['job_title'] ?? ''),
+            $clean($data['website'] ?? ''),
+            $clean($data['linkedin_url'] ?? ''),
+            $clean($data['industry'] ?? ''),
+            $size,
+            $clean($data['address'] ?? ''),
+            $clean($data['city'] ?? ''),
+            $clean($data['state'] ?? ''),
+            $clean($data['zip_code'] ?? ''),
+            $source,
+            mb_substr($clean($data['source_details'] ?? ''), 0, 255),
+            $quality,
             'new',
-            sanitize($data['notes'] ?? ''),
+            $clean($data['notes'] ?? ''),
             json_encode($data['tags'] ?? [])
         ]);
 
@@ -108,7 +136,7 @@ switch ($method) {
         jsonResponse([
             'success' => true,
             'message' => 'Lead created successfully',
-            'data' => ['id' => $lead_id]
+            'data' => ['id' => (int) $lead_id]
         ], 201);
         break;
 

@@ -121,7 +121,7 @@ class LeadGenInstaller {
         foreach($checks as $name => $passed) {
             $icon = $passed ? '✅' : '❌';
             $color = $passed ? '#10b981' : '#ef4444';
-            echo "<li style="color: $color">$icon $name</li>";
+            echo "<li style=\"color: $color\">$icon $name</li>";
         }
         echo '</ul>';
 
@@ -227,10 +227,6 @@ class LeadGenInstaller {
         echo '<div class="form-group">';
         echo '<label>Your Domain</label>';
         echo '<input type="text" name="domain" value="https://' . $_SERVER['HTTP_HOST'] . '" required>';
-        echo '</div>';
-
-        echo '<div class="form-group">';
-        echo '<label><input type="checkbox" name="demo_mode" value="1"> Enable Demo Mode (no real AI calls)</label>';
         echo '</div>';
 
         echo '<button type="submit" class="btn btn-block">🚀 Install LeadGen Pro Now</button>';
@@ -341,42 +337,26 @@ class LeadGenInstaller {
     private function configureApp() {
         $config = $_SESSION['db_config'];
         $domain = $_POST['domain'] ?? 'https://' . $_SERVER['HTTP_HOST'];
-        $demoMode = isset($_POST['demo_mode']) ? 'true' : 'false';
 
-        // Update config.php
+        // Write the database settings into api/config.php (the placeholders
+        // there are only used when no DB_* environment variables are set).
         $configContent = file_get_contents('api/config.php');
-        if($configContent) {
+        if ($configContent) {
             $configContent = str_replace([
-                "'database' => 'your_cpanel_username_leadgen'",
-                "'username' => 'your_cpanel_username_leaduser'",
-                "'password' => 'your_strong_password_here'",
+                "getenv('DB_HOST') ?: 'localhost'",
+                "getenv('DB_NAME') ?: 'yourusername_leadgen_pro'",
+                "getenv('DB_USER') ?: 'yourusername_leaduser'",
+                "getenv('DB_PASSWORD') ?: 'your_secure_password'",
                 "'https://yourdomain.com'",
-                "\$demo_mode = false"
             ], [
-                "'database' => '{$config['name']}'",
-                "'username' => '{$config['user']}'",
-                "'password' => '{$config['pass']}'",
-                "'{$domain}'",
-                "\$demo_mode = {$demoMode}"
+                "getenv('DB_HOST') ?: " . var_export((string) $config['host'], true),
+                "getenv('DB_NAME') ?: " . var_export((string) $config['name'], true),
+                "getenv('DB_USER') ?: " . var_export((string) $config['user'], true),
+                "getenv('DB_PASSWORD') ?: " . var_export((string) $config['pass'], true),
+                var_export(rtrim((string) $domain, '/'), true),
             ], $configContent);
 
             file_put_contents('api/config.php', $configContent);
-        }
-
-        // Update auth-middleware.js
-        $jsContent = file_get_contents('auth-middleware.js');
-        if($jsContent) {
-            $jsContent = str_replace([
-                "API_BASE_URL: 'https://yourdomain.com/api'",
-                "DEMO_MODE: true",
-                "REQUIRE_AUTH: false"
-            ], [
-                "API_BASE_URL: '{$domain}/api'",
-                "DEMO_MODE: {$demoMode}",
-                "REQUIRE_AUTH: true"
-            ], $jsContent);
-
-            file_put_contents('auth-middleware.js', $jsContent);
         }
 
         return true;

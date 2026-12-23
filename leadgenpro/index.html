@@ -98,7 +98,7 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-gray-500 text-sm mt-2">Industry avg: 2.4%</p>
+                    <p class="text-gray-500 text-sm mt-2">Leads marked won, out of all leads</p>
                 </div>
 
                 <div class="metric-card rounded-2xl p-6 card-hover">
@@ -113,13 +113,13 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-green-600 text-sm mt-2">Based on avg deal size</p>
+                    <p class="text-gray-500 text-sm mt-2">Sum of the deal values on your leads</p>
                 </div>
 
                 <div class="metric-card rounded-2xl p-6 card-hover">
                     <div class="flex justify-between items-start">
                         <div>
-                            <p class="text-gray-600 text-sm font-medium">Active Campaigns</p>
+                            <p class="text-gray-600 text-sm font-medium">Leads Contacted</p>
                             <p class="text-3xl font-bold text-gray-800 mt-1" id="active-campaigns">0</p>
                         </div>
                         <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
@@ -128,7 +128,7 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-gray-500 text-sm mt-2">Across all channels</p>
+                    <p class="text-gray-500 text-sm mt-2">Leads past the New stage</p>
                 </div>
             </div>
 
@@ -227,81 +227,50 @@
             <div id="tool-scraper" class="tool-card">
                 <div class="flex justify-between items-center mb-6">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-800">Web Scraper & Lead Extractor</h2>
-                        <p class="text-gray-600 mt-1">Extract leads from websites, directories, and listings</p>
+                        <h2 class="text-2xl font-bold text-gray-800">Business Lead Finder</h2>
+                        <p class="text-gray-600 mt-1">Real business listings from Google, with phone, website and address</p>
                     </div>
                     <div class="flex space-x-2">
-                        <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">Active</span>
+                        <span id="scraper-status" class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">Checking...</span>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div class="relative">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Target URL or Keywords</label>
-                        <input type="text" id="scraper-input" placeholder="e.g., linkedin.com/in/... or marketing directors" 
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="md:col-span-3">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">What and where</label>
+                        <input type="text" id="scraper-input" placeholder="e.g., roofing contractors in St. Louis, MO"
+                               onkeydown="if(event.key==='Enter') startScraping()"
                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Source Type</label>
-                        <select id="scraper-source" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
-                            <option value="linkedin">LinkedIn Profiles</option>
-                            <option value="directory">Business Directories</option>
-                            <option value="crunchbase">Crunchbase</option>
-                            <option value="yellowpages">Yellow Pages</option>
-                            <option value="custom">Custom Website</option>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">How many</label>
+                        <select id="scraper-limit" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                            <option value="10">Up to 10</option>
+                            <option value="20" selected>Up to 20</option>
                         </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Lead Criteria</label>
-                        <select id="scraper-criteria" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
-                            <option value="decision">Decision Makers</option>
-                            <option value="all">All Contacts</option>
-                            <option value="verified">Verified Only</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="bg-gray-50 rounded-lg p-4 mb-6">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-sm font-medium text-gray-700">Advanced Filters</span>
-                        <button onclick="toggleFilters()" class="text-purple-600 text-sm hover:underline">Show/Hide</button>
-                    </div>
-                    <div id="advanced-filters" class="grid grid-cols-1 md:grid-cols-4 gap-4 hidden">
-                        <input type="text" placeholder="Job Title Contains..." class="px-3 py-2 border rounded-lg text-sm">
-                        <input type="text" placeholder="Company Size..." class="px-3 py-2 border rounded-lg text-sm">
-                        <input type="text" placeholder="Location..." class="px-3 py-2 border rounded-lg text-sm">
-                        <input type="text" placeholder="Industry..." class="px-3 py-2 border rounded-lg text-sm">
                     </div>
                 </div>
 
                 <div class="flex space-x-3">
-                    <button onclick="startScraping()" class="flex-1 bg-purple-600 text-white py-3 rounded-lg font-medium hover:bg-purple-700 transition flex items-center justify-center space-x-2">
+                    <button id="scraper-button" onclick="startScraping()" class="flex-1 bg-purple-600 text-white py-3 rounded-lg font-medium hover:bg-purple-700 transition flex items-center justify-center space-x-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
-                        <span>Start Scraping</span>
+                        <span>Find Businesses</span>
                     </button>
                     <button onclick="importCSV()" class="px-6 py-3 border-2 border-gray-300 rounded-lg font-medium hover:border-purple-500 hover:text-purple-600 transition">
                         Import CSV
                     </button>
+                    <input type="file" id="csv-file" accept=".csv,text/csv" class="hidden" onchange="handleCSVFile(this.files[0])">
                 </div>
+                <p class="text-xs text-gray-500 mt-2">CSV columns: first_name, last_name, email, phone, company_name, job_title, website, city, state</p>
 
-                <!-- Scraping Progress -->
-                <div id="scraping-progress" class="hidden mt-6">
-                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-blue-800 font-medium">Scraping in progress...</span>
-                            <span id="scraping-count" class="text-blue-600 font-bold">0 leads found</span>
-                        </div>
-                        <div class="w-full bg-blue-200 rounded-full h-2">
-                            <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
-                        </div>
-                        <div class="mt-2 flex space-x-4 text-sm text-blue-600">
-                            <span class="flex items-center"><span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>Scanning pages</span>
-                            <span class="flex items-center"><span class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></span>Validating emails</span>
-                            <span class="flex items-center"><span class="w-2 h-2 bg-purple-500 rounded-full mr-2"></span>Enriching data</span>
-                        </div>
+                <div id="scraper-results" class="hidden mt-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-medium text-gray-800" id="scraper-results-title">Results</h4>
+                        <button onclick="addAllBusinesses()" class="text-sm text-purple-600 hover:underline">Save all to Leads</button>
                     </div>
+                    <div class="space-y-2" id="scraper-list"></div>
                 </div>
             </div>
 
@@ -310,14 +279,15 @@
                 <div class="flex justify-between items-center mb-6">
                     <div>
                         <h2 class="text-2xl font-bold text-gray-800">Email Hunter & Verifier</h2>
-                        <p class="text-gray-600 mt-1">Find and verify professional email addresses</p>
+                        <p class="text-gray-600 mt-1">Real, published work emails for a company domain, from Hunter.io</p>
                     </div>
+                    <span id="email-status" class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">Checking...</span>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Domain or Company Name</label>
-                        <input type="text" id="email-domain" placeholder="example.com or Company Name" 
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Company Domain</label>
+                        <input type="text" id="email-domain" placeholder="Company website, e.g. example.com" onkeydown="if(event.key==='Enter') findEmails()" 
                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div>
@@ -327,17 +297,7 @@
                     </div>
                 </div>
 
-                <div class="bg-blue-50 rounded-lg p-4 mb-6">
-                    <h4 class="font-medium text-blue-900 mb-2">Pattern Detection</h4>
-                    <p class="text-sm text-blue-700 mb-3">Common patterns found: firstname@domain.com, first.last@domain.com, flast@domain.com</p>
-                    <div class="flex flex-wrap gap-2" id="email-patterns">
-                        <span class="px-3 py-1 bg-white rounded-full text-sm text-blue-700 border border-blue-200">john@company.com</span>
-                        <span class="px-3 py-1 bg-white rounded-full text-sm text-blue-700 border border-blue-200">john.doe@company.com</span>
-                        <span class="px-3 py-1 bg-white rounded-full text-sm text-blue-700 border border-blue-200">jdoe@company.com</span>
-                    </div>
-                </div>
-
-                <button onclick="findEmails()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition">
+                <button id="email-button" onclick="findEmails()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition">
                     Find & Verify Emails
                 </button>
 
@@ -411,8 +371,11 @@
                     </div>
                 </div>
 
-                <button onclick="startSocialMining()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white py-3 rounded-lg font-medium hover:opacity-90 transition">
-                    Start Social Prospecting
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+                    Social prospecting isn't connected to a live data source yet, so it can't add leads. LinkedIn, Facebook and Instagram don't allow lead scraping through their APIs. Use the Business Lead Finder or Email Hunter for real leads.
+                </div>
+                <button disabled class="mt-3 w-full bg-gray-300 text-gray-600 py-3 rounded-lg font-medium cursor-not-allowed">
+                    Start Social Prospecting (not connected)
                 </button>
             </div>
 
@@ -524,8 +487,11 @@
                     </div>
                 </div>
 
-                <button onclick="createLandingPage()" class="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white py-3 rounded-lg font-medium hover:opacity-90 transition">
-                    Create Landing Page
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+                    The landing page builder isn't built yet, so it can't capture leads. A form on any of your own pages can save real leads by posting to <code class="bg-white px-1 rounded border">api/leads.php</code> with your API key.
+                </div>
+                <button disabled class="mt-3 w-full bg-gray-300 text-gray-600 py-3 rounded-lg font-medium cursor-not-allowed">
+                    Create Landing Page (not built yet)
                 </button>
             </div>
 
@@ -693,30 +659,27 @@
                     </div>
                     <div class="flex space-x-2">
                         <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">Beta</span>
-                        <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium flex items-center">
-                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
-                            Online
-                        </span>
+                        <span id="ai-provider-status" class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">Checking...</span>
                     </div>
                 </div>
 
                 <!-- AI Status Dashboard -->
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
                     <div class="bg-purple-50 rounded-lg p-4 border border-purple-200">
-                        <p class="text-sm text-purple-600 font-medium">Calls Today</p>
+                        <p class="text-sm text-purple-600 font-medium">Calls Tried</p>
                         <p class="text-2xl font-bold text-purple-800" id="ai-calls-today">0</p>
                     </div>
                     <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
-                        <p class="text-sm text-blue-600 font-medium">Connection Rate</p>
-                        <p class="text-2xl font-bold text-blue-800" id="ai-connection-rate">0%</p>
+                        <p class="text-sm text-blue-600 font-medium">Calls Placed</p>
+                        <p class="text-2xl font-bold text-blue-800" id="ai-connection-rate">0</p>
                     </div>
                     <div class="bg-green-50 rounded-lg p-4 border border-green-200">
-                        <p class="text-sm text-green-600 font-medium">Meetings Booked</p>
+                        <p class="text-sm text-green-600 font-medium">Leads With a Phone</p>
                         <p class="text-2xl font-bold text-green-800" id="ai-meetings">0</p>
                     </div>
                     <div class="bg-orange-50 rounded-lg p-4 border border-orange-200">
-                        <p class="text-sm text-orange-600 font-medium">Cost per Call</p>
-                        <p class="text-2xl font-bold text-orange-800">$0.15</p>
+                        <p class="text-sm text-orange-600 font-medium">Failed</p>
+                        <p class="text-2xl font-bold text-orange-800" id="ai-failed">0</p>
                     </div>
                 </div>
 
@@ -729,10 +692,10 @@
                             <label class="block text-sm font-medium text-gray-700 mb-2">Select Lead List</label>
                             <select id="ai-lead-list" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
                                 <option value="">-- Choose a lead list --</option>
-                                <option value="all">All Leads (${leads.length})</option>
-                                <option value="hot">Hot Leads Only</option>
-                                <option value="warm">Warm Leads</option>
-                                <option value="new">New Leads (Today)</option>
+                                <option value="new">New leads with a phone number</option>
+                                <option value="hot">Hot leads with a phone number</option>
+                                <option value="warm">Warm leads with a phone number</option>
+                                <option value="all">All leads with a phone number</option>
                             </select>
                         </div>
                         <div>
@@ -933,7 +896,7 @@
                 <div id="sms-panel-simulator">
                     <p class="text-sm text-gray-600 mb-4">Text the agent as a lead would. No real SMS is sent — this drives the same PHP agent (<code class="bg-gray-100 px-1 rounded">api/sms-simulate.php</code>) that Twilio's webhook calls in production.</p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <input type="text" id="sms-sim-phone" placeholder="Lead phone, e.g. +15551234567" value="+15550001234" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        <input type="text" id="sms-sim-phone" placeholder="Your own phone, e.g. +13145551234" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
                         <input type="text" id="sms-sim-text" placeholder="Type a message and press Send..." class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" onkeydown="if(event.key==='Enter') sendSmsSimulatorMessage()">
                     </div>
                     <button onclick="sendSmsSimulatorMessage()" class="mb-4 px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 transition">Send</button>
@@ -1080,17 +1043,116 @@
 
     <script>
 
-        // State Management
-        let leads = JSON.parse(localStorage.getItem('leads')) || [];
-        let currentView = 'dashboard';
-        let activeCampaigns = 0;
+        // State: everything below comes from the LeadGen Pro database and the
+        // live providers behind api/lead-search.php. Nothing is made up.
+        const API_KEY = localStorage.getItem('api_key');
+        if (!API_KEY) {
+            window.location.replace('login.html');
+        }
+        // Leads used to be kept in the browser; clear any old sample data.
+        ['leads', 'demo_leads', 'sms_sim_history'].forEach(k => localStorage.removeItem(k));
 
-        // Initialize
+        let leads = [];
+        let currentView = 'dashboard';
+        let providerStatus = {};
+        let businessResults = [];
+        let charts = {};
+
         document.addEventListener('DOMContentLoaded', () => {
-            updateStats();
+            if (!API_KEY) return;
             initCharts();
-            renderLeads();
+            loadLeads();
+            loadProviderStatus();
         });
+
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        async function lgpApi(endpoint, options = {}) {
+            const config = {
+                method: options.method || 'GET',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` }
+            };
+            if (options.body) config.body = JSON.stringify(options.body);
+            let res, json = null;
+            try {
+                res = await fetch(`api/${endpoint}`, config);
+                json = await res.json();
+            } catch (e) {
+                return { success: false, error: 'Could not reach the LeadGen Pro server.' };
+            }
+            if (res.status === 401) {
+                localStorage.removeItem('api_key');
+                localStorage.removeItem('isLoggedIn');
+                window.location.replace('login.html');
+            }
+            return json || { success: false, error: `Server error (${res.status})` };
+        }
+
+        const SOURCE_LABELS = {
+            web_scraper: 'Business Finder', email_hunter: 'Email Hunter', social_media: 'Social Media',
+            landing_page: 'Landing Page', ai_outreach: 'AI Outreach', cold_call: 'Cold Call',
+            manual_entry: 'Manual', import: 'CSV Import', referral: 'Referral', other: 'Other'
+        };
+        const STATUS_LABELS = {
+            new: 'New', contacted: 'Contacted', qualified: 'Qualified', proposal: 'Proposal',
+            negotiation: 'Negotiation', closed_won: 'Won', closed_lost: 'Lost', nurture: 'Nurture', disqualified: 'Disqualified'
+        };
+
+        function toLead(row) {
+            const name = [row.first_name, row.last_name].filter(Boolean).join(' ').trim();
+            return {
+                id: Number(row.id),
+                name: name || row.company_name || '(no name)',
+                email: row.email || '',
+                phone: row.phone || '',
+                company: row.company_name || '',
+                title: row.job_title || '',
+                website: row.website || '',
+                city: row.city || '',
+                state: row.state || '',
+                sourceKey: row.source,
+                source: SOURCE_LABELS[row.source] || row.source,
+                sourceDetails: row.source_details || '',
+                qualityKey: row.quality,
+                quality: row.quality ? row.quality.charAt(0).toUpperCase() + row.quality.slice(1) : '',
+                statusKey: row.status,
+                status: STATUS_LABELS[row.status] || row.status,
+                dealValue: Number(row.deal_value || 0),
+                createdAt: row.created_at ? new Date(String(row.created_at).replace(' ', 'T')) : null
+            };
+        }
+
+        async function loadLeads() {
+            const result = await lgpApi('leads.php?limit=1000');
+            if (!result.success) {
+                showToast(result.error || 'Could not load leads');
+                return;
+            }
+            leads = result.data.map(toLead);
+            updateStats();
+            if (currentView === 'leads') renderLeads();
+        }
+
+        async function loadProviderStatus() {
+            const result = await lgpApi('lead-search.php?type=status');
+            providerStatus = result.success ? result.data : {};
+            const badge = (id, on, onText, offText) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = on ? onText : offText;
+                el.className = 'px-3 py-1 rounded-full text-sm font-medium ' + (on ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-800');
+            };
+            badge('scraper-status', providerStatus.business_search, 'Live', 'Needs Google Places key');
+            badge('email-status', providerStatus.email_search, 'Live', 'Needs Hunter key');
+            badge('ai-provider-status', providerStatus.ai_calls, 'Live', 'Needs Bland AI key');
+        }
+
+        async function saveLead(payload) {
+            const result = await lgpApi('leads.php', { method: 'POST', body: payload });
+            return result;
+        }
 
         // Navigation Functions
         function setActiveNav(id) {
@@ -1157,110 +1219,155 @@
             filters.classList.toggle('hidden');
         }
 
-        // Web Scraper Simulation
-        function startScraping() {
-            const input = document.getElementById('scraper-input').value;
-            if (!input) {
-                showToast('Please enter a URL or keywords');
+        // Business Lead Finder (Google Places, via api/lead-search.php)
+        async function startScraping() {
+            const query = document.getElementById('scraper-input').value.trim();
+            if (!query) {
+                showToast('Type what you want and where, e.g. "dentists in St. Louis, MO"');
                 return;
             }
+            const button = document.getElementById('scraper-button');
+            button.disabled = true;
+            button.classList.add('opacity-60');
+            const limit = document.getElementById('scraper-limit').value;
+            const result = await lgpApi(`lead-search.php?type=businesses&limit=${limit}&q=${encodeURIComponent(query)}`);
+            button.disabled = false;
+            button.classList.remove('opacity-60');
 
-            const progressDiv = document.getElementById('scraping-progress');
-            const progressBar = document.getElementById('progress-bar');
-            const countSpan = document.getElementById('scraping-count');
-
-            progressDiv.classList.remove('hidden');
-
-            let progress = 0;
-            let found = 0;
-
-            const interval = setInterval(() => {
-                progress += Math.random() * 15;
-                if (progress > 100) progress = 100;
-
-                progressBar.style.width = progress + '%';
-
-                if (Math.random() > 0.6) {
-                    found += Math.floor(Math.random() * 3) + 1;
-                    countSpan.textContent = found + ' leads found';
-
-                    // Add sample leads
-                    addSampleLead('Web Scraper');
-                }
-
-                if (progress >= 100) {
-                    clearInterval(interval);
-                    showToast('Scraping complete! Found ' + found + ' leads.');
-                    activeCampaigns++;
-                    updateStats();
-                }
-            }, 500);
+            const box = document.getElementById('scraper-results');
+            const list = document.getElementById('scraper-list');
+            box.classList.remove('hidden');
+            if (!result.success) {
+                businessResults = [];
+                document.getElementById('scraper-results-title').textContent = 'No results';
+                list.innerHTML = `<p class="text-sm text-red-600">${esc(result.error)}</p>`;
+                return;
+            }
+            businessResults = result.data.results.map(r => ({ ...r, query }));
+            document.getElementById('scraper-results-title').textContent = `${businessResults.length} businesses found for "${query}"`;
+            if (businessResults.length === 0) {
+                list.innerHTML = '<p class="text-sm text-gray-500">Google returned no open businesses for that search. Try other words or a nearby city.</p>';
+                return;
+            }
+            list.innerHTML = businessResults.map((b, i) => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+                    <div>
+                        <p class="font-medium text-gray-800">${esc(b.company_name)}</p>
+                        <p class="text-sm text-gray-600">${esc(b.industry)}${b.industry ? ' • ' : ''}${esc(b.address)}</p>
+                        <p class="text-sm text-gray-600">${esc(b.phone_display || 'No phone listed')}${b.website ? ` • <a href="${esc(b.website)}" target="_blank" rel="noopener noreferrer" class="text-purple-600 hover:underline">${esc(b.domain)}</a>` : ''}${b.reviews ? ` • ${esc(b.rating)}★ (${esc(b.reviews)} reviews)` : ''}</p>
+                    </div>
+                    <button id="biz-add-${i}" onclick="addBusiness(${i})" class="px-3 py-1 text-sm text-purple-600 border border-purple-300 rounded-lg hover:bg-purple-50">Save</button>
+                </div>
+            `).join('');
         }
 
-        // Email Hunter Simulation
-        function findEmails() {
-            const domain = document.getElementById('email-domain').value;
+        function businessPayload(b) {
+            return {
+                first_name: '', last_name: '', company_name: b.company_name,
+                phone: b.phone, website: b.website, industry: b.industry,
+                address: b.address, city: b.city, state: b.state, zip_code: b.zip_code,
+                source: 'web_scraper', source_details: `Google Places: ${b.query}`.slice(0, 255),
+                quality: 'warm', notes: b.maps_url ? `Google Maps: ${b.maps_url}` : ''
+            };
+        }
+
+        async function addBusiness(i, quiet = false) {
+            const b = businessResults[i];
+            if (!b) return false;
+            const result = await saveLead(businessPayload(b));
+            const btn = document.getElementById(`biz-add-${i}`);
+            if (result.success) {
+                if (btn) { btn.textContent = result.data.duplicate ? 'Already saved' : 'Saved'; btn.disabled = true; }
+                if (!quiet) { showToast(result.data.duplicate ? 'Already in your leads' : 'Lead saved'); loadLeads(); }
+                return true;
+            }
+            if (!quiet) showToast(result.error || 'Could not save lead');
+            return false;
+        }
+
+        async function addAllBusinesses() {
+            let saved = 0;
+            for (let i = 0; i < businessResults.length; i++) {
+                if (await addBusiness(i, true)) saved++;
+            }
+            showToast(`Saved ${saved} of ${businessResults.length} businesses`);
+            loadLeads();
+        }
+
+        // Email Hunter (Hunter.io, via api/lead-search.php)
+        async function findEmails() {
+            const domain = document.getElementById('email-domain').value.trim();
+            const person = document.getElementById('email-person').value.trim();
             if (!domain) {
-                showToast('Please enter a domain');
+                showToast('Enter a company website domain');
                 return;
             }
+            const button = document.getElementById('email-button');
+            button.disabled = true;
+            button.classList.add('opacity-60');
+            const params = new URLSearchParams({ type: 'emails', domain });
+            if (person) params.set('name', person);
+            const result = await lgpApi(`lead-search.php?${params.toString()}`);
+            button.disabled = false;
+            button.classList.remove('opacity-60');
 
             const resultsDiv = document.getElementById('email-results');
             const listDiv = document.getElementById('email-list');
-
-            // Simulate finding emails
-            const patterns = [
-                { email: 'john@' + domain, name: 'John Smith', title: 'CEO', verified: true },
-                { email: 'jane@' + domain, name: 'Jane Doe', title: 'Marketing Director', verified: true },
-                { email: 'contact@' + domain, name: 'Support Team', title: 'Support', verified: false },
-                { email: 'sales@' + domain, name: 'Sales Team', title: 'Sales', verified: true }
-            ];
-
-            listDiv.innerHTML = patterns.map(p => `
+            resultsDiv.classList.remove('hidden');
+            if (!result.success) {
+                window.emailResults = [];
+                listDiv.innerHTML = `<p class="text-sm text-red-600">${esc(result.error)}</p>`;
+                return;
+            }
+            const company = result.data.company_name || result.data.domain;
+            window.emailResults = result.data.results.map(r => ({ ...r, company, domain: result.data.domain }));
+            if (window.emailResults.length === 0) {
+                listDiv.innerHTML = '<p class="text-sm text-gray-500">Hunter has no published emails for that search.</p>';
+                return;
+            }
+            listDiv.innerHTML = window.emailResults.map((p, i) => {
+                const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || '(name not published)';
+                const verified = p.verification === 'valid';
+                const label = p.verification ? p.verification.replace(/_/g, ' ') : 'not verified';
+                return `
                 <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
                     <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
-                            ${p.name.charAt(0)}
-                        </div>
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">${esc(name.charAt(0))}</div>
                         <div>
-                            <p class="font-medium text-gray-800">${p.name}</p>
-                            <p class="text-sm text-gray-600">${p.email} • ${p.title}</p>
+                            <p class="font-medium text-gray-800">${esc(name)}</p>
+                            <p class="text-sm text-gray-600">${esc(p.email)}${p.job_title ? ' • ' + esc(p.job_title) : ''}${p.confidence != null ? ' • ' + esc(p.confidence) + '% confidence' : ''}</p>
                         </div>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <span class="px-2 py-1 ${p.verified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'} rounded text-xs font-medium">
-                            ${p.verified ? 'Verified' : 'Unverified'}
-                        </span>
-                        <button onclick="addLeadFromEmail('${p.email}', '${p.name}', '${p.title}', '${domain}')" class="text-blue-600 hover:text-blue-800">
+                        <span class="px-2 py-1 ${verified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'} rounded text-xs font-medium">${esc(label)}</span>
+                        <button id="email-add-${i}" onclick="addLeadFromEmail(${i})" class="text-blue-600 hover:text-blue-800" title="Save to Leads">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                             </svg>
                         </button>
                     </div>
-                </div>
-            `).join('');
-
-            resultsDiv.classList.remove('hidden');
-            showToast('Email search complete!');
+                </div>`;
+            }).join('');
         }
 
-        function addLeadFromEmail(email, name, title, company) {
-            const lead = {
-                id: Date.now(),
-                name: name,
-                email: email,
-                company: company,
-                title: title,
-                source: 'Email Hunter',
-                quality: Math.random() > 0.5 ? 'Hot' : 'Warm',
-                status: 'New',
-                date: new Date().toLocaleDateString()
-            };
-
-            leads.push(lead);
-            saveLeads();
-            showToast('Lead added successfully!');
-            updateStats();
+        async function addLeadFromEmail(i) {
+            const p = (window.emailResults || [])[i];
+            if (!p) return;
+            const result = await saveLead({
+                first_name: p.first_name, last_name: p.last_name, email: p.email,
+                phone: p.phone, job_title: p.job_title, linkedin_url: p.linkedin_url,
+                company_name: p.company, website: p.domain ? `https://${p.domain}` : '',
+                source: 'email_hunter', source_details: `Hunter.io: ${p.domain}`,
+                quality: p.verification === 'valid' ? 'warm' : 'cold'
+            });
+            if (result.success) {
+                const btn = document.getElementById(`email-add-${i}`);
+                if (btn) btn.disabled = true;
+                showToast(result.data.duplicate ? 'Already in your leads' : 'Lead saved');
+                loadLeads();
+            } else {
+                showToast(result.error || 'Could not save lead');
+            }
         }
 
         // Social Mining
@@ -1276,23 +1383,7 @@
         }
 
         function startSocialMining() {
-            const keywords = document.getElementById('social-keywords').value;
-            if (!keywords) {
-                showToast('Please enter search keywords');
-                return;
-            }
-
-            showToast('Mining ' + selectedPlatform + ' for leads...');
-
-            // Simulate finding leads
-            setTimeout(() => {
-                for (let i = 0; i < 5; i++) {
-                    addSampleLead('Social Media');
-                }
-                activeCampaigns++;
-                updateStats();
-                showToast('Social mining complete! 5 leads added.');
-            }, 2000);
+            showToast('Social prospecting is not connected to a live data source yet');
         }
 
         // AI Content Generation
@@ -1309,7 +1400,7 @@
             const resultsDiv = document.getElementById('ai-results');
             const outputDiv = document.getElementById('ai-output');
 
-            // Simulate AI generation with typing effect
+            // Fill the outreach template with the value proposition
             const templates = {
                 cold: 'Subject: Quick question about {{company}}\n\nHi {{first_name}},\n\nI noticed {{company}} is growing fast in the {{industry}} space.\n\n' + valueProp + '\n\nWould you be open to a brief conversation about how we might help {{company}} achieve similar results?\n\nBest,\n[Your Name]',
                 linkedin: 'Hi {{first_name}},\n\nI came across your profile and was impressed by your work at {{company}}.\n\n' + valueProp + '\n\nI would love to connect and learn more about your goals for this quarter.\n\nBest,\n[Your Name]',
@@ -1351,52 +1442,31 @@
 
         // Landing Page
         function createLandingPage() {
-            showToast('Landing page builder opening...');
-            setTimeout(() => {
-                addSampleLead('Landing Page');
-                addSampleLead('Landing Page');
-                addSampleLead('Landing Page');
-                activeCampaigns++;
-                updateStats();
-                showToast('Landing page created! 3 leads captured.');
-            }, 1500);
+            showToast('The landing page builder is not built yet');
         }
 
         // Lead Management
-        function addSampleLead(source) {
-            const names = ['Sarah Johnson', 'Mike Chen', 'Emily Davis', 'David Wilson', 'Lisa Anderson', 'Tom Brown'];
-            const companies = ['TechCorp', 'StartupXYZ', 'GrowthLabs', 'DigitalFirst', 'CloudNine', 'InnovateCo'];
-            const titles = ['CEO', 'Marketing Director', 'Sales Manager', 'Product Lead', 'Founder', 'VP Sales'];
 
-            const lead = {
-                id: Date.now() + Math.random(),
-                name: names[Math.floor(Math.random() * names.length)],
-                email: 'lead' + Math.floor(Math.random() * 1000) + '@example.com',
-                company: companies[Math.floor(Math.random() * companies.length)],
-                title: titles[Math.floor(Math.random() * titles.length)],
-                source: source,
-                quality: Math.random() > 0.6 ? 'Hot' : (Math.random() > 0.3 ? 'Warm' : 'Cold'),
-                status: 'New',
-                date: new Date().toLocaleDateString()
-            };
 
-            leads.push(lead);
-            saveLeads();
-        }
 
-        function saveLeads() {
-            localStorage.setItem('leads', JSON.stringify(leads));
-            updateStats();
-            if (currentView === 'leads') renderLeads();
-        }
 
         function updateStats() {
-            document.getElementById('total-leads').textContent = leads.length;
-            document.getElementById('lead-count').textContent = leads.length;
-            document.getElementById('leads-today').textContent = leads.filter(l => l.date === new Date().toLocaleDateString()).length;
-            document.getElementById('active-campaigns').textContent = activeCampaigns || Math.floor(leads.length / 5) + 1;
-            document.getElementById('conversion-rate').textContent = (leads.length > 0 ? (Math.random() * 5 + 1).toFixed(1) : 0) + '%';
-            document.getElementById('revenue-potential').textContent = (leads.length * 1250).toLocaleString();
+            const total = leads.length;
+            const today = new Date().toDateString();
+            const won = leads.filter(l => l.statusKey === 'closed_won').length;
+            const contacted = leads.filter(l => l.statusKey && l.statusKey !== 'new').length;
+            const pipeline = leads.filter(l => l.statusKey !== 'closed_lost' && l.statusKey !== 'disqualified')
+                                  .reduce((sum, l) => sum + l.dealValue, 0);
+            document.getElementById('total-leads').textContent = total;
+            document.getElementById('lead-count').textContent = total;
+            document.getElementById('leads-today').textContent = leads.filter(l => l.createdAt && l.createdAt.toDateString() === today).length;
+            document.getElementById('active-campaigns').textContent = contacted;
+            document.getElementById('conversion-rate').textContent = (total ? (won / total * 100).toFixed(1) : 0) + '%';
+            document.getElementById('revenue-potential').textContent = Math.round(pipeline).toLocaleString();
+            const withPhone = leads.filter(l => l.phone).length;
+            const phoneStat = document.getElementById('ai-meetings');
+            if (phoneStat) phoneStat.textContent = withPhone;
+            updateCharts();
         }
 
         function renderLeads() {
@@ -1416,7 +1486,7 @@
                 return;
             }
 
-            tbody.innerHTML = leads.slice().reverse().map(lead => `
+            tbody.innerHTML = leads.map(lead => `
                 <tr class="hover:bg-gray-50 transition">
                     <td class="px-6 py-4">
                         <input type="checkbox" class="rounded">
@@ -1424,21 +1494,21 @@
                     <td class="px-6 py-4">
                         <div class="flex items-center">
                             <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
-                                ${lead.name.charAt(0)}
+                                ${esc(lead.name.charAt(0))}
                             </div>
                             <div>
-                                <div class="text-sm font-medium text-gray-900">${lead.name}</div>
-                                <div class="text-sm text-gray-500">${lead.email}</div>
+                                <div class="text-sm font-medium text-gray-900">${esc(lead.name)}</div>
+                                <div class="text-sm text-gray-500">${esc(lead.email || lead.phone)}</div>
                             </div>
                         </div>
                     </td>
                     <td class="px-6 py-4">
-                        <div class="text-sm text-gray-900">${lead.company}</div>
-                        <div class="text-sm text-gray-500">${lead.title}</div>
+                        <div class="text-sm text-gray-900">${esc(lead.company)}</div>
+                        <div class="text-sm text-gray-500">${esc(lead.title)}</div>
                     </td>
                     <td class="px-6 py-4">
                         <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
-                            ${lead.source}
+                            ${esc(lead.source)}
                         </span>
                     </td>
                     <td class="px-6 py-4">
@@ -1447,10 +1517,10 @@
                             lead.quality === 'Warm' ? 'bg-yellow-100 text-yellow-800' : 
                             'bg-blue-100 text-blue-800'
                         }">
-                            ${lead.quality}
+                            ${esc(lead.quality)}
                         </span>
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-500">${lead.status}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">${esc(lead.status)}</td>
                     <td class="px-6 py-4 text-sm font-medium">
                         <button onclick="viewLead(${lead.id})" class="text-purple-600 hover:text-purple-900 mr-3">View</button>
                         <button onclick="deleteLead(${lead.id})" class="text-red-600 hover:text-red-900">Delete</button>
@@ -1459,23 +1529,35 @@
             `).join('');
         }
 
-        function deleteLead(id) {
-            leads = leads.filter(l => l.id !== id);
-            saveLeads();
-            showToast('Lead deleted');
+        async function deleteLead(id) {
+            if (!confirm('Delete this lead?')) return;
+            const result = await lgpApi(`leads.php?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+            showToast(result.success ? 'Lead deleted' : (result.error || 'Could not delete lead'));
+            loadLeads();
         }
 
         function viewLead(id) {
             const lead = leads.find(l => l.id === id);
             if (lead) {
-                alert('Lead Details:\n\nName: ' + lead.name + '\nEmail: ' + lead.email + '\nCompany: ' + lead.company + '\nTitle: ' + lead.title + '\nSource: ' + lead.source + '\nQuality: ' + lead.quality + '\nStatus: ' + lead.status + '\nDate: ' + lead.date);
+                alert('Lead Details:\n\nName: ' + lead.name + '\nCompany: ' + lead.company + '\nTitle: ' + lead.title +
+                      '\nEmail: ' + lead.email + '\nPhone: ' + lead.phone + '\nWebsite: ' + lead.website +
+                      '\nLocation: ' + [lead.city, lead.state].filter(Boolean).join(', ') +
+                      '\nSource: ' + lead.source + (lead.sourceDetails ? ' (' + lead.sourceDetails + ')' : '') +
+                      '\nQuality: ' + lead.quality + '\nStatus: ' + lead.status +
+                      '\nAdded: ' + (lead.createdAt ? lead.createdAt.toLocaleDateString() : ''));
             }
         }
 
         function exportLeads() {
+            const cell = v => {
+                let t = String(v ?? '');
+                if (/^[=+\-@]/.test(t)) t = "'" + t; // keep spreadsheet formulas out
+                return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+            };
             const csv = [
-                ['Name', 'Email', 'Company', 'Title', 'Source', 'Quality', 'Status', 'Date'].join(','),
-                ...leads.map(l => [l.name, l.email, l.company, l.title, l.source, l.quality, l.status, l.date].join(','))
+                ['Name', 'Company', 'Title', 'Email', 'Phone', 'Website', 'City', 'State', 'Source', 'Quality', 'Status', 'Added'].join(','),
+                ...leads.map(l => [l.name, l.company, l.title, l.email, l.phone, l.website, l.city, l.state, l.source, l.quality, l.status,
+                                   l.createdAt ? l.createdAt.toLocaleDateString() : ''].map(cell).join(','))
             ].join('\n');
 
             const blob = new Blob([csv], { type: 'text/csv' });
@@ -1488,69 +1570,85 @@
         }
 
         function bulkAction() {
-            showToast('Bulk actions menu opened');
+            showToast('Bulk actions are not built yet');
         }
 
         function importCSV() {
-            showToast('CSV import feature - integrate with file upload');
+            document.getElementById('csv-file').click();
+        }
+
+        function parseCSV(text) {
+            const rows = [];
+            let row = [], field = '', quoted = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (quoted) {
+                    if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+                    else if (c === '"') quoted = false;
+                    else field += c;
+                } else if (c === '"') quoted = true;
+                else if (c === ',') { row.push(field); field = ''; }
+                else if (c === '\n' || c === '\r') {
+                    if (c === '\r' && text[i + 1] === '\n') i++;
+                    row.push(field); field = '';
+                    if (row.some(v => v.trim() !== '')) rows.push(row);
+                    row = [];
+                } else field += c;
+            }
+            row.push(field);
+            if (row.some(v => v.trim() !== '')) rows.push(row);
+            return rows;
+        }
+
+        async function handleCSVFile(file) {
+            if (!file) return;
+            const rows = parseCSV(await file.text());
+            document.getElementById('csv-file').value = '';
+            if (rows.length < 2) { showToast('That CSV has no rows to import'); return; }
+            const header = rows[0].map(h => h.trim().toLowerCase().replace(/\s+/g, '_'));
+            const fields = ['first_name', 'last_name', 'email', 'phone', 'company_name', 'job_title', 'website', 'city', 'state', 'zip_code', 'address', 'industry', 'notes'];
+            let saved = 0, skipped = 0;
+            for (const r of rows.slice(1)) {
+                const payload = { source: 'import', source_details: `CSV: ${file.name}`.slice(0, 255) };
+                fields.forEach(f => { const k = header.indexOf(f); if (k >= 0) payload[f] = (r[k] || '').trim(); });
+                const result = await saveLead(payload);
+                if (result.success && !result.data.duplicate) saved++; else skipped++;
+            }
+            showToast(`Imported ${saved} leads${skipped ? `, skipped ${skipped}` : ''}`);
+            loadLeads();
         }
 
         // Charts
         function initCharts() {
-            // Sources Chart
             const sourcesCtx = document.getElementById('sourcesChart');
             if (sourcesCtx) {
-                new Chart(sourcesCtx, {
+                charts.sources = new Chart(sourcesCtx, {
                     type: 'doughnut',
-                    data: {
-                        labels: ['Web Scraper', 'Email Hunter', 'Social Media', 'Landing Page', 'AI Outreach'],
-                        datasets: [{
-                            data: [30, 25, 20, 15, 10],
-                            backgroundColor: ['#8b5cf6', '#3b82f6', '#ec4899', '#f97316', '#10b981'],
-                            borderWidth: 0
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                position: 'bottom'
-                            }
-                        }
-                    }
+                    data: { labels: [], datasets: [{ data: [], backgroundColor: ['#8b5cf6', '#3b82f6', '#ec4899', '#f97316', '#10b981', '#64748b', '#eab308', '#14b8a6', '#ef4444', '#a3a3a3'], borderWidth: 0 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
                 });
             }
-
-            // Quality Chart
             const qualityCtx = document.getElementById('qualityChart');
             if (qualityCtx) {
-                new Chart(qualityCtx, {
+                charts.quality = new Chart(qualityCtx, {
                     type: 'bar',
-                    data: {
-                        labels: ['Hot', 'Warm', 'Cold'],
-                        datasets: [{
-                            label: 'Leads',
-                            data: [45, 35, 20],
-                            backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6'],
-                            borderRadius: 8
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                display: false
-                            }
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: true
-                            }
-                        }
-                    }
+                    data: { labels: ['Hot', 'Warm', 'Cold', 'Unqualified'], datasets: [{ label: 'Leads', data: [0, 0, 0, 0], backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#9ca3af'], borderRadius: 8 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
                 });
+            }
+        }
+
+        function updateCharts() {
+            if (charts.sources) {
+                const counts = {};
+                leads.forEach(l => { counts[l.source] = (counts[l.source] || 0) + 1; });
+                charts.sources.data.labels = Object.keys(counts);
+                charts.sources.data.datasets[0].data = Object.values(counts);
+                charts.sources.update();
+            }
+            if (charts.quality) {
+                charts.quality.data.datasets[0].data = ['hot', 'warm', 'cold', 'unqualified'].map(q => leads.filter(l => l.qualityKey === q).length);
+                charts.quality.update();
             }
         }
 
@@ -1567,7 +1665,10 @@
         }
 
         function toggleProfile() {
-            showToast('Profile menu - integrate authentication');
+            if (confirm('Log out of LeadGen Pro?')) {
+                ['api_key', 'user', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
+                window.location.replace('login.html');
+            }
         }
 
         // Cold Calling Script Generator Functions
@@ -1774,106 +1875,82 @@ ${closes[tone]}
 
         // AI Agent Functions
         let aiCampaignActive = false;
-        let aiCallInterval;
-        let aiStats = {
-            callsToday: 0,
-            connected: 0,
-            meetings: 0
-        };
+        let aiStats = { tried: 0, placed: 0, failed: 0 };
 
-        function startAICampaign() {
+        async function startAICampaign() {
             const leadList = document.getElementById('ai-lead-list').value;
-            const script = document.getElementById('ai-script').value;
+            const scriptType = document.getElementById('ai-script').value;
 
-            if (!leadList || !script) {
+            if (!leadList || !scriptType) {
                 showToast('Please select a lead list and script');
                 return;
             }
+            if (!providerStatus.ai_calls) {
+                showToast('AI calling is not set up yet: add BLAND_API_KEY on the server');
+                return;
+            }
+            const queue = leads.filter(l => l.phone && (
+                leadList === 'all' ||
+                (leadList === 'new' && l.statusKey === 'new') ||
+                (leadList === 'hot' && l.qualityKey === 'hot') ||
+                (leadList === 'warm' && l.qualityKey === 'warm')));
+            if (queue.length === 0) {
+                showToast('No leads with a phone number in that list');
+                return;
+            }
+            if (!confirm(`Place real AI calls to ${queue.length} lead(s) now? Each call is billed by Bland AI.`)) return;
 
+            const scriptText = document.getElementById('ai-script').selectedOptions[0].textContent;
             aiCampaignActive = true;
             document.getElementById('btn-start-ai').classList.add('hidden');
             document.getElementById('btn-stop-ai').classList.remove('hidden');
             document.getElementById('ai-status').textContent = 'Calling...';
-            document.getElementById('status-indicator').classList.remove('bg-gray-400');
+            document.getElementById('status-indicator').classList.remove('bg-gray-400', 'bg-yellow-500');
             document.getElementById('status-indicator').classList.add('bg-green-500', 'animate-pulse');
+            document.getElementById('live-calls-container').innerHTML = '';
 
-            showToast('AI Campaign Started! Making calls...');
-
-            // Simulate live calls
-            const container = document.getElementById('live-calls-container');
-            container.innerHTML = '';
-
-            aiCallInterval = setInterval(() => {
-                simulateAICall();
-            }, 3000);
+            for (const lead of queue) {
+                if (!aiCampaignActive) break;
+                const result = await lgpApi('ai-call.php', { method: 'POST', body: {
+                    lead_id: lead.id, phone: lead.phone,
+                    script: `${scriptText} call to ${lead.company || lead.name}.`
+                }});
+                aiStats.tried++;
+                if (result.success) aiStats.placed++; else aiStats.failed++;
+                showAICallResult(lead, result);
+                if (!result.success && result.code === 'not_configured') break;
+            }
+            stopAICampaign();
         }
 
         function stopAICampaign() {
             aiCampaignActive = false;
-            clearInterval(aiCallInterval);
-
             document.getElementById('btn-start-ai').classList.remove('hidden');
             document.getElementById('btn-stop-ai').classList.add('hidden');
-            document.getElementById('ai-status').textContent = 'Paused';
+            document.getElementById('ai-status').textContent = 'Stopped';
             document.getElementById('status-indicator').classList.remove('bg-green-500', 'animate-pulse');
             document.getElementById('status-indicator').classList.add('bg-yellow-500');
-
-            showToast('AI Campaign Paused');
         }
 
-        function simulateAICall() {
-            const names = ['John Smith', 'Sarah Johnson', 'Mike Chen', 'Emily Davis', 'David Wilson'];
-            const companies = ['TechCorp', 'StartupXYZ', 'GrowthLabs', 'DigitalFirst', 'CloudNine'];
-            const statuses = ['Dialing...', 'Connected', 'Voicemail', 'Meeting Booked!', 'Not Interested'];
-            const statusColors = {
-                'Dialing...': 'bg-gray-100 text-gray-600',
-                'Connected': 'bg-blue-100 text-blue-600',
-                'Voicemail': 'bg-yellow-100 text-yellow-600',
-                'Meeting Booked!': 'bg-green-100 text-green-600',
-                'Not Interested': 'bg-red-100 text-red-600'
-            };
+        function showAICallResult(lead, result) {
+            document.getElementById('ai-calls-today').textContent = aiStats.tried;
+            document.getElementById('ai-connection-rate').textContent = aiStats.placed;
+            document.getElementById('ai-failed').textContent = aiStats.failed;
 
-            const name = names[Math.floor(Math.random() * names.length)];
-            const company = companies[Math.floor(Math.random() * companies.length)];
-            const status = statuses[Math.floor(Math.random() * statuses.length)];
-
-            aiStats.callsToday++;
-            if (status === 'Connected') aiStats.connected++;
-            if (status === 'Meeting Booked!') aiStats.meetings++;
-
-            // Update stats
-            document.getElementById('ai-calls-today').textContent = aiStats.callsToday;
-            document.getElementById('ai-connection-rate').textContent = 
-                Math.round((aiStats.connected / aiStats.callsToday) * 100) + '%';
-            document.getElementById('ai-meetings').textContent = aiStats.meetings;
-
-            const callHTML = `
+            const ok = result.success;
+            const status = ok ? 'Call placed' : (result.error || 'Call failed');
+            const container = document.getElementById('live-calls-container');
+            container.insertAdjacentHTML('afterbegin', `
                 <div class="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg slide-in">
                     <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
-                            ${name.charAt(0)}
-                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm">${esc(lead.name.charAt(0))}</div>
                         <div>
-                            <p class="font-medium text-gray-800 text-sm">${name}</p>
-                            <p class="text-xs text-gray-500">${company}</p>
+                            <p class="font-medium text-gray-800 text-sm">${esc(lead.name)}</p>
+                            <p class="text-xs text-gray-500">${esc(lead.phone)}</p>
                         </div>
                     </div>
-                    <div class="flex items-center space-x-3">
-                        <span class="px-2 py-1 rounded-full text-xs font-medium ${statusColors[status]}">
-                            ${status}
-                        </span>
-                        <span class="text-xs text-gray-400">Just now</span>
-                    </div>
-                </div>
-            `;
-
-            const container = document.getElementById('live-calls-container');
-            container.insertAdjacentHTML('afterbegin', callHTML);
-
-            // Keep only last 10 calls visible
-            while (container.children.length > 10) {
-                container.removeChild(container.lastChild);
-            }
+                    <span class="px-2 py-1 rounded-full text-xs font-medium ${ok ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}">${esc(status)}</span>
+                </div>`);
         }
 
         function openAIAgent() {
@@ -1888,10 +1965,9 @@ ${closes[tone]}
 
         // ===================== Agentic SMS Dispatch =====================
         let smsDispatchInitialized = false;
-        let smsSimHistory = JSON.parse(localStorage.getItem('sms_sim_history') || '[]');
+        let smsSimHistory = [];
 
-        // Hits the real PHP backend when an api_key is available; otherwise
-        // resolves null so callers fall back to a local demo simulation.
+        // Hits the real PHP backend; resolves null when the call fails.
         async function smsApi(endpoint, options = {}) {
             const apiKey = localStorage.getItem('api_key');
             if (!apiKey) return null;
@@ -1910,7 +1986,7 @@ ${closes[tone]}
                 if (!res.ok) return null;
                 return await res.json();
             } catch (e) {
-                console.warn('SMS Dispatch API unavailable, using local simulation:', e);
+                console.warn('SMS Dispatch API unavailable:', e);
                 return null;
             }
         }
@@ -1938,20 +2014,20 @@ ${closes[tone]}
                 backendBadge.parentElement.classList.add('bg-green-50');
                 document.getElementById('sms-stat-conversations').textContent = convos.data.length;
             } else {
-                backendBadge.textContent = 'Local Demo';
-                document.getElementById('sms-stat-conversations').textContent = new Set(smsSimHistory.map(m => m.phone)).size;
+                backendBadge.textContent = 'Not connected';
+                document.getElementById('sms-stat-conversations').textContent = '—';
             }
 
             if (appts) {
                 document.getElementById('sms-stat-appointments').textContent = appts.data.filter(a => a.status !== 'cancelled').length;
             } else {
-                document.getElementById('sms-stat-appointments').textContent = smsSimHistory.filter(m => m.booked).length;
+                document.getElementById('sms-stat-appointments').textContent = '—';
             }
 
             if (handoffs) {
                 document.getElementById('sms-stat-handoffs').textContent = handoffs.data.filter(h => h.status === 'pending').length;
             } else {
-                document.getElementById('sms-stat-handoffs').textContent = smsSimHistory.filter(m => m.escalated).length;
+                document.getElementById('sms-stat-handoffs').textContent = '—';
             }
         }
 
@@ -1980,27 +2056,14 @@ ${closes[tone]}
             thread.innerHTML = smsSimHistory.map(m => `
                 <div class="flex ${m.direction === 'inbound' ? 'justify-end' : 'justify-start'}">
                     <div class="max-w-[75%] px-4 py-2 rounded-2xl text-sm ${m.direction === 'inbound' ? 'bg-purple-600 text-white' : 'bg-white border border-gray-200 text-gray-800'}">
-                        ${m.text}
+                        ${esc(m.text)}
                     </div>
                 </div>
             `).join('');
             thread.scrollTop = thread.scrollHeight;
         }
 
-        // Client-side fallback so the simulator still works with no backend configured
-        function smsLocalFallbackReply(text) {
-            const lower = text.toLowerCase();
-            if (/\b(hello|hi|hey)\b/.test(lower)) {
-                return { text: "Hi there! I can help schedule a Consultation, Follow-up, or Demo. What are you looking for today? (Local Demo)", booked: false, escalated: false };
-            }
-            if (lower.includes('refund') || lower.includes('angry') || lower.includes('supervisor')) {
-                return { text: "I'm sorry to hear that. I've escalated this to a human support agent who will follow up with you directly. (Local Demo)", booked: false, escalated: true };
-            }
-            if (lower.includes('yes') || lower.includes('confirm') || lower.includes('book')) {
-                return { text: "Confirmed! Booked for tomorrow at 10:00 AM. You'll receive a text reminder shortly. (Local Demo)", booked: true, escalated: false };
-            }
-            return { text: "We have an opening tomorrow at 10:00 AM. Does that work for you? (Local Demo)", booked: false, escalated: false };
-        }
+
 
         async function sendSmsSimulatorMessage() {
             const phoneInput = document.getElementById('sms-sim-phone');
@@ -2019,18 +2082,11 @@ ${closes[tone]}
 
             const result = await smsApi('sms-simulate.php', { method: 'POST', body: { phone, text } });
 
-            let replyText, booked = false, escalated = false;
-            if (result && result.success) {
-                replyText = result.reply;
-            } else {
-                const fallback = smsLocalFallbackReply(text);
-                replyText = fallback.text;
-                booked = fallback.booked;
-                escalated = fallback.escalated;
-            }
+            const replyText = (result && result.success)
+                ? result.reply
+                : 'The SMS agent did not answer. Check that you are logged in and the server is reachable.';
 
-            smsSimHistory.push({ phone, direction: 'outbound', text: replyText, booked, escalated });
-            localStorage.setItem('sms_sim_history', JSON.stringify(smsSimHistory));
+            smsSimHistory.push({ phone, direction: 'outbound', text: replyText });
             renderSmsSimThread();
             refreshSmsStats();
         }
@@ -2174,7 +2230,7 @@ ${closes[tone]}
                 showToast('SMS agent settings saved');
                 loadSmsSettings();
             } else {
-                showToast('Log in with a connected account to persist settings (currently local demo only)');
+                showToast('Settings were not saved. Check that you are logged in and the server is reachable.');
             }
         }
     </script>

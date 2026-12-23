@@ -12,23 +12,39 @@ RewriteEngine On
     Deny from all
 </FilesMatch>
 
-# Protect config file
-<Files "config.php">
+# Protect config and key files (they are only ever included by other scripts)
+<FilesMatch "^(config|providers|keys\.local)\.php$">
     Order deny,allow
     Deny from all
-</Files>
+</FilesMatch>
+<FilesMatch "\.example$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
 
 # Enable CORS
-Header always set Access-Control-Allow-Origin "*"
-Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
-Header always set Access-Control-Allow-Headers "Content-Type, Authorization"
+<IfModule mod_headers.c>
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Content-Type, Authorization"
+</IfModule>
 
 # Handle preflight
 RewriteCond %{REQUEST_METHOD} OPTIONS
 RewriteRule ^(.*)$ $1 [R=200,L]
 
-# PHP settings
-php_value upload_max_filesize 10M
-php_value post_max_size 10M
-php_value max_execution_time 300
-php_value max_input_time 300
+# PHP settings. Only applied where PHP runs as an Apache module: on hosts that
+# run PHP through FastCGI/PHP-FPM (Bluehost and most cPanel hosts), a bare
+# php_value line makes every API request fail with a 500 error.
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>

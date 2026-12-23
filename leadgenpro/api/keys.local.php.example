@@ -1,0 +1,10 @@
+<?php
+// Copy this file to keys.local.php (same folder) on hosts where you can't set
+// environment variables, such as Bluehost shared hosting, and fill in your keys.
+// keys.local.php is git-ignored and api/.htaccess blocks it from the web.
+// Leave a key empty to keep that tool switched off.
+return [
+    'GOOGLE_PLACES_API_KEY' => '',
+    'HUNTER_API_KEY' => '',
+    'BLAND_API_KEY' => '',
+];

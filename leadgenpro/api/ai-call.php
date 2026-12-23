@@ -6,18 +6,17 @@
  */
 
 require_once 'config.php';
+require_once 'providers.php';
 $method = $_SERVER['REQUEST_METHOD'];
 $user_id = validateApiKey($pdo);
 
-// Get user settings for AI configuration
-$settingsStmt = $pdo->prepare("SELECT * FROM settings WHERE user_id = ?");
-$settingsStmt->execute([$user_id]);
-$settings = $settingsStmt->fetch();
-
-// Get API integrations
-$apiStmt = $pdo->prepare("SELECT * FROM api_integrations WHERE user_id = ? AND is_active = true");
-$apiStmt->execute([$user_id]);
-$apis = $apiStmt->fetchAll(PDO::FETCH_KEY_PAIR);
+// Bland AI key: the server's BLAND_API_KEY first, then the user's saved integration.
+$bland_key = providerKey('BLAND_API_KEY');
+if ($bland_key === '') {
+    $apiStmt = $pdo->prepare("SELECT api_key_encrypted FROM api_integrations WHERE user_id = ? AND service_name = 'bland_ai' AND is_active = true LIMIT 1");
+    $apiStmt->execute([$user_id]);
+    $bland_key = (string) ($apiStmt->fetchColumn() ?: '');
+}
 
 switch ($method) {
     case 'POST':
@@ -32,36 +31,14 @@ switch ($method) {
             jsonResponse(['success' => false, 'error' => 'Phone number required'], 400);
         }
 
-        // Check if Bland AI is configured
-        if (empty($apis['bland_ai'])) {
-            // Simulate call for demo
-            $call_id = 'sim_' . uniqid();
-
-            // Log simulated call
-            if ($campaign_id && $lead_id) {
-                $stmt = $pdo->prepare("INSERT INTO campaign_leads 
-                    (campaign_id, lead_id, ai_call_id, status, sent_at) 
-                    VALUES (?, ?, ?, 'contacted', NOW())
-                    ON DUPLICATE KEY UPDATE 
-                    ai_call_id = VALUES(ai_call_id), 
-                    status = VALUES(status),
-                    sent_at = VALUES(sent_at)");
-                $stmt->execute([$campaign_id, $lead_id, $call_id]);
-            }
-
+        // No made-up calls: without a Bland AI key the request fails and says why.
+        if ($bland_key === '') {
             jsonResponse([
-                'success' => true,
-                'message' => 'Call initiated (simulation mode)',
-                'data' => [
-                    'call_id' => $call_id,
-                    'status' => 'dialing',
-                    'simulation' => true
-                ]
-            ]);
+                'success' => false,
+                'error' => 'AI calling is not set up. Add BLAND_API_KEY on the server to place real calls.',
+                'code' => 'not_configured'
+            ], 503);
         }
-
-        // Real Bland AI integration
-        $bland_key = $apis['bland_ai']['api_key_encrypted']; // Decrypt in production
 
         $callData = [
             'phone_number' => $phone,
@@ -124,7 +101,7 @@ switch ($method) {
         if ($call_id) {
             // Get specific call status from Bland AI
             $ch = curl_init("https://api.bland.ai/call/$call_id");
-            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Authorization: ' . ($apis['bland_ai']['api_key_encrypted'] ?? '')]);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Authorization: ' . $bland_key]);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             $response = curl_exec($ch);
             curl_close($ch);
