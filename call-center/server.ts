@@ -3,7 +3,7 @@ import express, { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { chatCompletion, llmConfig, llmReachable } from './server/llm';
-import { buildMessages, isEscalation, parseAgentReply } from './server/agent';
+import { buildMessages, parseAgentReply } from './server/agent';
 import { INITIAL_CLIENTS } from './src/data/seedData';
 import { basicAuth } from './server/auth';
 import { rememberBaseUrl, requireTwilioSignature, callerId } from './server/twilio';
@@ -11,8 +11,7 @@ import { registerOutbound } from './server/outboundRoutes';
 import { startDialer } from './server/dialer';
 import { handleAppointmentSms, startReminders } from './server/reminders';
 import { addDnc } from './server/compliance';
-import { addLine, customerConferenceTwiml, findCallBySid, newCall, openingTwiml } from './server/calls';
-import { db } from './server/store';
+import { newCall, openingTwiml } from './server/calls';
 
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
@@ -139,17 +138,13 @@ app.post('/api/webhooks/twilio/sms', async (req: Request, res: Response) => {
 });
 
 // 4. Twilio Inbound Voice Webhook
-const VOICE = process.env.TWILIO_VOICE || 'Polly.Joanna';
-function gather(prompt: string): string {
-  return `    <Gather input="speech" speechTimeout="auto" action="/api/webhooks/twilio/voice/gather" method="POST">
-        <Say voice="${VOICE}">${xmlEscape(prompt)}</Say>
-    </Gather>
-    <Say voice="${VOICE}">I didn't catch that. Please call back or send us a text. Goodbye.</Say>`;
-}
-
+// Always runs the real AI engine (server/calls.ts): it actually creates
+// appointments, syncs the calendar and sends confirmation texts when the AI
+// books something. An earlier version of this route answered with its own
+// greeting and never acted on the AI's booking tag, so callers were told
+// "you're confirmed" with nothing ever booked.
 app.post('/api/webhooks/twilio/voice', (req: Request, res: Response) => {
   const from = String(req.body.From || 'Unknown');
-  const client = clientForNumber(String(req.body.To || ''));
   console.log(`[Twilio Voice] inbound call from ${from}`);
   phoneHistory.delete(from);
   // Track the call so it shows under Live Calls and can be taken over.
@@ -162,44 +157,13 @@ app.post('/api/webhooks/twilio/voice', (req: Request, res: Response) => {
     state: 'ai',
     answeredAt: new Date().toISOString(),
   });
-  // A script chosen in Dialer Settings → Inbound script runs the call.
-  if (db.settings.inboundScriptId && db.scripts.some(s => s.id === db.settings.inboundScriptId)) {
-    return sendTwiml(res, openingTwiml(call));
-  }
-  const greeting = `Thank you for calling ${client.name}. What service would you like to book, and what day and time works for you?`;
-  addLine(call, 'ai', greeting);
-  sendTwiml(res, gather(greeting));
+  sendTwiml(res, openingTwiml(call));
 });
 
-// 5. Speech result from <Gather>: answer with the AI and keep listening
-app.post('/api/webhooks/twilio/voice/gather', async (req: Request, res: Response) => {
-  const from = String(req.body.From || 'Unknown');
-  const to = String(req.body.To || '');
-  const speech = String(req.body.SpeechResult || '').trim();
-  console.log(`[Twilio Voice] ${from} said: "${speech}"`);
-  const call = findCallBySid(String(req.body.CallSid || ''));
-  if (call?.takenOver) return sendTwiml(res, customerConferenceTwiml(call, 'One moment please.'));
-
-  if (!speech) {
-    return sendTwiml(res, gather('Sorry, could you repeat that?'));
-  }
-
-  if (call) addLine(call, 'caller', speech);
-  const reply = await liveAgentReply(from, to, speech);
-  if (call) addLine(call, 'ai', reply);
-  if (isEscalation(reply) && process.env.HUMAN_FORWARD_NUMBER) {
-    return sendTwiml(
-      res,
-      `    <Say voice="${VOICE}">${xmlEscape(reply)}</Say>\n    <Dial>${xmlEscape(process.env.HUMAN_FORWARD_NUMBER)}</Dial>`,
-    );
-  }
-  sendTwiml(res, gather(reply));
-});
-
-// 6. Outbound dialer, reminders, scripts, settings + their Twilio webhooks
+// 5. Outbound dialer, reminders, scripts, settings + their Twilio webhooks
 registerOutbound(app);
 
-// 7. Frontend: Vite dev middleware, or the prebuilt bundle in production
+// 6. Frontend: Vite dev middleware, or the prebuilt bundle in production
 async function startServer() {
   if (PRODUCTION) {
     const dist = path.resolve('dist');
