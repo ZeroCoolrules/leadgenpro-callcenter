@@ -34,19 +34,49 @@ guarantee — many sites split contact info across a separate "Contact" or
 saving automatically, and the **Pick** tool lets you grab a value by hand
 when auto-scrape misses it.
 
-## Before submitting to the Chrome Web Store
+## Tested against a running LeadGen Pro
 
-- [ ] Replace the placeholder icons in `icons/` with final artwork.
-- [ ] Write a store listing description, screenshots, and a short demo
-      (the auto-scrape + Pick flow above is the best thing to show).
+Loaded unpacked in Chromium (Playwright + the real service worker/content
+scripts, not mocked) against a local LeadGen Pro instance: registered a user,
+opened a real HTML page with JSON-LD + mailto/tel contact info, ran the real
+`scraper.js` via `chrome.scripting.executeScript`, saved through the real
+`background.js` → `api/leads.php` call, and confirmed the lead landed in the
+database with `source = web_scraper`. Also drove the "Pick on page" element
+picker end-to-end (click an element, its text lands in the armed field), and
+the **Test connection** button in `options.html` against the live API.
+
+Found and fixed along the way:
+- **Registration was broken for everyone**, not just the extension:
+  `generateApiKey()` (`api/auth.php`) returns a 68-character key, but
+  `users.api_key` was `VARCHAR(64)`, so every signup threw a 500. Widened the
+  column to `VARCHAR(80)` in `database.sql` and added an idempotent
+  `ALTER TABLE` in `docker/init-db.php` so already-deployed databases get
+  repaired on their next container start too.
+- `scraper.js`'s title-based company-name fallback took the *first* segment
+  of titles like "Contact - Acme Co", picking "Contact" instead of the
+  business name. Now takes the longest segment instead.
+
+Not tested: a real Chrome Web Store submission, and saving against an actual
+production/Render-hosted LeadGen Pro (only a local instance was available
+here).
+
+## Store assets (`store-assets/`)
+
+- `screenshot_1_popup_1280x800.png` — listing screenshot of the popup with a
+  scraped/edited lead ready to save.
+- `store_promo_small_440x280.png` — the required 440x280 small promo tile.
+
+Full listing copy (name, summary, description, permission justifications,
+single-purpose statement) and a privacy-policy draft to publish before
+submitting are in [this doc](https://claude.ai/artifact/VfKPTkQKAREarbGK8XLtWY).
+
+## Still before submitting to the Chrome Web Store
+
+- [ ] Publish the privacy policy draft from the doc above somewhere public,
+      and put that URL in the listing's privacy policy field.
+- [ ] Take the two additional suggested screenshots (Settings page, a saved
+      lead in LeadGen Pro's Leads view).
 - [ ] Decide on a single production LeadGen Pro URL to default `options.html`
       to, or leave it blank so each install points at their own server.
-- [ ] Add a privacy policy URL — required by the Chrome Web Store for any
-      extension that reads page content and sends data off-device. State
-      plainly that scraped page content and the entered API key are sent
-      only to the LeadGen Pro URL the user configures, not to any other
-      server.
-- [ ] `host_permissions: ["<all_urls>"]` is broad; the review team may ask
-      why. The justification: LeadGen Pro is self-hosted, so the extension
-      can't know your API's domain in advance, and it needs to read the
-      content of whatever page you're capturing a lead from.
+- [ ] A real submission and store review are still outstanding — this repo
+      change only gets the extension and its listing materials ready.

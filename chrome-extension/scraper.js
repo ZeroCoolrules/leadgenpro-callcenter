@@ -79,9 +79,16 @@ function leadgenProScrapePage() {
   const linkedinLink = document.querySelector('a[href*="linkedin.com/"]');
   if (linkedinLink) result.linkedin_url = linkedinLink.href;
 
-  // 6. Company name fallback: site title / domain
+  // 6. Company name fallback: site title / domain. Titles are often
+  // "Contact - Acme Co" or "Home | Acme Co", so take the longest segment
+  // rather than the first -- a generic page label like "Contact" is usually
+  // shorter than the actual business name next to it.
   if (!result.company_name) {
-    result.company_name = clean(document.title).split(/[|\-–]/)[0] || '';
+    const titleParts = clean(document.title).split(/[|\-–:]/).map((p) => p.trim()).filter(Boolean);
+    if (titleParts.length) {
+      titleParts.sort((a, b) => b.length - a.length);
+      result.company_name = titleParts[0];
+    }
   }
   if (!result.company_name) {
     result.company_name = location.hostname.replace(/^www\./, '');
