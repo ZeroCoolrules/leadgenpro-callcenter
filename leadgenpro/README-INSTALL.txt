@@ -102,32 +102,19 @@ $db_config = [
 ];
 ```
 
-Edit `auth-middleware.js`:
-```javascript
-API_BASE_URL: 'https://yourdomain.com/api',
-DEMO_MODE: false,
-REQUIRE_AUTH: true
-```
+### 4. Add your live data keys
+LeadGen Pro has no demo mode: every lead comes from a real source.
+Copy `api/keys.local.php.example` to `api/keys.local.php` and fill in:
+- `GOOGLE_PLACES_API_KEY`: Business Lead Finder (real Google business listings)
+- `HUNTER_API_KEY`: Email Hunter (real published work emails)
+- `BLAND_API_KEY`: AI Voice Agent calls (optional)
+
+On Docker/Dokploy/Render, set the same names as environment variables instead.
+A tool whose key is missing shows "Needs ... key" and adds nothing.
 
 ---
 
 ## ⚙️ CONFIGURATION OPTIONS
-
-### Demo Mode vs Live Mode
-
-During installation, you can choose:
-
-**Demo Mode** (Recommended for testing)
-- No real API calls (simulated)
-- No database required
-- Instant setup
-- Good for demonstrations
-
-**Live Mode** (Production)
-- Real database storage
-- Real AI calling (requires API keys)
-- User authentication required
-- Full functionality
 
 ### AI Service Integration (Optional)
 
@@ -136,7 +123,7 @@ After installation, connect AI calling:
 1. **Bland AI** (Recommended)
    - Sign up: bland.ai
    - Get API key
-   - Add to `api/config.php`
+   - Add it as `BLAND_API_KEY` (see step 4)
    - Cost: ~$0.07/minute
 
 2. **Twilio + OpenAI**

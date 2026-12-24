@@ -15,3 +15,9 @@ services:
         sync: false
       - key: APP_URL
         sync: false
+      - key: GOOGLE_PLACES_API_KEY
+        sync: false
+      - key: HUNTER_API_KEY
+        sync: false
+      - key: BLAND_API_KEY
+        sync: false

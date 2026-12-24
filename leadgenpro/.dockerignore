@@ -3,3 +3,4 @@
 mobile
 *.md
 README-INSTALL.txt
+api/keys.local.php

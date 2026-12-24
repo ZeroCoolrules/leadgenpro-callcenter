@@ -22,6 +22,21 @@ This ports the standalone "Dispatch Agentic System" SMS bot into LeadGen Pro so 
 - **Going live without Twilio:** `mobile/sms-forwarder` is a small Android app you install on a spare phone instead — it forwards every SMS the phone receives to `api/sms-webhook.php` using the same fields Twilio sends, so no code changes are needed. Set that phone's number as the "Twilio Phone Number" in Agent Settings and configure a shared "Forwarder Secret" there so the webhook only accepts requests from your phone. See `mobile/sms-forwarder/README.md`.
 - **Dashboard:** The SMS Dispatch tool tab includes a live simulator, conversation list, human handoff queue, and appointments view. It calls the real API when you're logged in with an account backed by a configured database, and degrades to a local, backend-free demo otherwise.
 
+## Live data (no demo mode)
+
+Every number and lead in the dashboard comes from the database or a live provider. Nothing is generated in the browser.
+
+| Tool | Live source | Key (environment variable, or `api/keys.local.php` on cPanel/Bluehost) |
+| --- | --- | --- |
+| Business Lead Finder | Google Places API (New), Text Search | `GOOGLE_PLACES_API_KEY` |
+| Email Hunter | Hunter.io Domain Search / Email Finder | `HUNTER_API_KEY` |
+| AI Voice Agent | Bland AI | `BLAND_API_KEY` (optional) |
+
+- Leads are read from and written to MySQL through `api/leads.php`; the dashboard requires a login.
+- `api/lead-search.php?type=status` reports which providers are configured; each tool shows "Live" or which key it needs.
+- A tool without its key returns an error and adds nothing. Social prospecting and the landing page builder have no live source yet and are shown as not connected.
+- On hosts without environment variables, copy `api/keys.local.php.example` to `api/keys.local.php`. It is git-ignored and blocked from the web.
+
 ## Deploying to Render
 
 LeadGenPro is a PHP/MySQL app, and Render has no native PHP runtime, so it ships as a Docker web service (`Dockerfile` in the repo root, Apache + PHP 8.2 + `pdo_mysql`).
