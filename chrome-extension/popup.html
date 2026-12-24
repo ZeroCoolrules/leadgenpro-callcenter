@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>LeadGen Pro Capture</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="">
+    <h1>LeadGen Pro Capture</h1>
+    <button id="rescan" title="Re-scan this page">&#x21bb;</button>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <form id="lead-form">
+    <div class="field">
+      <label for="first_name">First name</label>
+      <div class="row"><input id="first_name" name="first_name"><button type="button" class="pick" data-field="first_name">Pick</button></div>
+    </div>
+    <div class="field">
+      <label for="last_name">Last name</label>
+      <div class="row"><input id="last_name" name="last_name"><button type="button" class="pick" data-field="last_name">Pick</button></div>
+    </div>
+    <div class="field">
+      <label for="company_name">Company</label>
+      <div class="row"><input id="company_name" name="company_name"><button type="button" class="pick" data-field="company_name">Pick</button></div>
+    </div>
+    <div class="field">
+      <label for="job_title">Job title</label>
+      <div class="row"><input id="job_title" name="job_title"><button type="button" class="pick" data-field="job_title">Pick</button></div>
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <div class="row"><input id="email" name="email" type="email"><button type="button" class="pick" data-field="email">Pick</button></div>
+    </div>
+    <div class="field">
+      <label for="phone">Phone</label>
+      <div class="row"><input id="phone" name="phone"><button type="button" class="pick" data-field="phone">Pick</button></div>
+    </div>
+    <div class="field">
+      <label for="website">Website</label>
+      <div class="row"><input id="website" name="website"><button type="button" class="pick" data-field="website">Pick</button></div>
+    </div>
+    <div class="field">
+      <label for="linkedin_url">LinkedIn</label>
+      <div class="row"><input id="linkedin_url" name="linkedin_url"><button type="button" class="pick" data-field="linkedin_url">Pick</button></div>
+    </div>
+    <div class="field">
+      <label for="address">Address</label>
+      <div class="row"><input id="address" name="address"><button type="button" class="pick" data-field="address">Pick</button></div>
+    </div>
+    <div class="field triple">
+      <div><label for="city">City</label><input id="city" name="city"></div>
+      <div><label for="state">State</label><input id="state" name="state"></div>
+      <div><label for="zip_code">Zip</label><input id="zip_code" name="zip_code"></div>
+    </div>
+    <div class="field">
+      <label for="quality">Quality</label>
+      <select id="quality" name="quality">
+        <option value="warm" selected>Warm</option>
+        <option value="hot">Hot</option>
+        <option value="cold">Cold</option>
+        <option value="unqualified">Unqualified</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="3"></textarea>
+    </div>
+
+    <button id="pick-mode-hint" type="button" class="hidden">Click anything on the page to fill the selected field&hellip; (Esc to cancel)</button>
+
+    <button type="submit" id="save">Save to LeadGen Pro</button>
+  </form>
+
+  <footer>
+    <a href="#" id="open-options">Settings</a>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
