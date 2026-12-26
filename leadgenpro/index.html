@@ -47,6 +47,7 @@
                     <button id="nav-dashboard" onclick="showDashboard()" class="nav-link nav-active px-4 py-2 rounded-lg hover:bg-white/20 transition font-medium">Dashboard</button>
                     <button id="nav-tools" onclick="showTools()" class="nav-link px-4 py-2 rounded-lg hover:bg-white/20 transition font-medium">Tools</button>
                     <button id="nav-leads" onclick="showLeads()" class="nav-link px-4 py-2 rounded-lg hover:bg-white/20 transition font-medium">Leads (<span id="lead-count">0</span>)</button>
+                    <button onclick="showApiKeyModal()" class="nav-link px-4 py-2 rounded-lg hover:bg-white/20 transition font-medium">API Key</button>
                     <div class="relative pl-2">
                         <button onclick="toggleProfile()" class="w-10 h-10 bg-white/15 hover:bg-white/25 transition rounded-full flex items-center justify-center">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1041,6 +1042,19 @@
         <span id="toast-message">Notification</span>
     </div>
 
+    <!-- API Key Modal -->
+    <div id="api-key-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center px-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+            <h3 class="text-lg font-bold text-gray-800">Your API key</h3>
+            <p class="text-sm text-gray-500 mt-1">Use this key to connect the LeadGen Pro Chrome extension, or any other tool that posts leads to this account. Keep it private.</p>
+            <div class="mt-4 flex gap-2">
+                <input id="api-key-display" readonly class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono bg-gray-50">
+                <button onclick="copyApiKey()" class="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700">Copy</button>
+            </div>
+            <button onclick="hideApiKeyModal()" class="mt-5 w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200">Close</button>
+        </div>
+    </div>
+
     <script>
 
         // State: everything below comes from the LeadGen Pro database and the
@@ -1669,6 +1683,26 @@
                 ['api_key', 'user', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
                 window.location.replace('login.html');
             }
+        }
+
+        function showApiKeyModal() {
+            document.getElementById('api-key-display').value = API_KEY || '';
+            document.getElementById('api-key-modal').classList.remove('hidden');
+        }
+
+        function hideApiKeyModal() {
+            document.getElementById('api-key-modal').classList.add('hidden');
+        }
+
+        async function copyApiKey() {
+            const input = document.getElementById('api-key-display');
+            try {
+                await navigator.clipboard.writeText(input.value);
+            } catch (e) {
+                input.select();
+                document.execCommand('copy');
+            }
+            showToast('API key copied');
         }
 
         // Cold Calling Script Generator Functions

@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
     role ENUM('admin', 'manager', 'sales_rep') DEFAULT 'sales_rep',
     status ENUM('active', 'inactive', 'suspended') DEFAULT 'active',
     email_verified BOOLEAN DEFAULT FALSE,
-    api_key VARCHAR(64) UNIQUE,
+    api_key VARCHAR(80) UNIQUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     last_login TIMESTAMP NULL,

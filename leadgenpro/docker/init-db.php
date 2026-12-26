@@ -61,6 +61,15 @@ if (!$hasUsers) {
     fwrite(STDERR, '[init-db] ran ' . count($statements) . " statements\n");
 }
 
+// Repairs a bug in earlier installs: generateApiKey() in api/auth.php returns
+// 'lgp_' + 64 hex chars (68 chars), but this column was VARCHAR(64), so every
+// registration failed with a truncation error. Safe to run on every start.
+try {
+    $pdo->exec("ALTER TABLE users MODIFY COLUMN api_key VARCHAR(80) DEFAULT NULL");
+} catch (PDOException $e) {
+    fwrite(STDERR, '[init-db] could not widen users.api_key: ' . $e->getMessage() . "\n");
+}
+
 $adminPassword = getenv('ADMIN_PASSWORD');
 if ($adminPassword) {
     $row = $pdo->query("SELECT id, password_hash FROM users WHERE email = 'admin@leadgenpro.com'")->fetch(PDO::FETCH_ASSOC);
